@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SIMETER Tanete</title><meta name="robots" content="noindex">
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SIMETER Tanete</title><meta name="robots" content="noindex"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6fb8"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIMETER">
 <style>
 :root{box-sizing:border-box;--bg:#f3f5f8;--card:#fff;--tx:#14213d;--mu:#6b7280;--bd:#d8dde6;--ac:#0b6fb8;--hl:#eaf3fb;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151c;--card:#1a212b;--tx:#e8edf4;--mu:#94a0b0;--bd:#2c3644;--ac:#5aaeea;--hl:#17283a}}
@@ -25,7 +25,7 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 .pv img{height:90px;border-radius:6px;margin-top:6px}#sub{width:100%;padding:12px;font-size:16px;background:var(--ac);color:#fff;margin-top:16px}
 @media print{.no{display:none}body{background:#fff;color:#000}.r{border:0}}
 </style></head><body><div class="w">
-<div id="lock" style="max-width:340px;margin:12vh auto;text-align:center"><h1>⚡ SIMETER Tanete</h1><p class="m">Sistem Informasi Meter · ULP Tanete<br>Masukkan password untuk membuka data</p><input id="pw" type="password" placeholder="Password" autocomplete="off"><div id="er" style="color:#d33;min-height:22px;margin:6px 0"></div><button id="go" style="padding:10px 28px">Buka</button></div>
+<div id="lock" style="max-width:340px;margin:12vh auto;text-align:center"><h1>⚡ SIMETER Tanete</h1><p class="m">Sistem Informasi Meter · ULP Tanete<br>Masukkan password untuk membuka data</p><input id="pw" type="password" placeholder="Password" autocomplete="off"><div id="er" style="color:#d33;min-height:22px;margin:6px 0"></div><button id="go" style="padding:10px 28px">Buka</button><div style="margin-top:22px"><button id="inst" style="display:none">📲 Pasang aplikasi di HP</button></div></div>
 <div class="no" style="font-weight:700;font-size:20px;margin:2px 0 10px">⚡ SIMETER Tanete</div><div class="tabs no"><button id="t1" class="on">🔎 Cek Token</button><button id="t2">📝 Laporan Ganti Meter</button></div><div id="v1"><h1 class="no">🔎 Cek Token Prepaid</h1>
 <div class="no"><input id="q" placeholder="Cari No Agenda / ID Pelanggan / Nama / No Meter / Alamat…" autofocus>
 <div class="m" id="c"></div><div class="m"><span id="sy"></span> <button id="rf">↻ Muat ulang data</button></div><div class="l" id="l"></div></div>
@@ -43,7 +43,7 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 <button id="sub">Kirim laporan</button><div class="m" id="lm"></div></div>
 <h3 class="no" id="rt">Riwayat laporan Gangguan</h3><button id="rr" class="no">↻ Muat riwayat</button><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div></div></div>
 <script>
-let D=[],API='',KEY='';const ENC={s:'LVnSLC7/68eGzGCClunsAg==',i:'IIRHmewO3ZNMVnXB',n:600000,d:'KkPY4EoJRzYCfYGHxVvniUIiFVSlMXl1P4PrAss68F8t8tyhmpkNbll2Qm/UNbUvoxiNfTe/DU1yoYCkcOVo6ABSJ2i5eXD4+lDEjwl3f3vC7Yu32W8ODsMwm87s+scEoEWTwj0Qh6aQW8/4CLHmfsu7qpjf38WaFYfZHRmNDR7nOwXEEtbaJoZ2SpfibDQKGPtZM8Nyz1a+6hdrRWPq+DS5oNaPEFg='};
+let D=[],API='',KEY='';const ENC={s:'MmhhDUgbZYmT/DKS4I1log==',i:'MUPUERNhji0zBVYk',n:600000,d:'GQLLlA3l2rFrf3u9u/Tw3Y0zcE3wzVr+Wg5qL1O9E2gx5WE9VZBPaUqcO+SSBt66lR/q8GfuPw14kcr9nohSidlTYuZhEz04240H9Stdw1NhCWf3rRwt5vq4LT+U6nXqe1Oylu6XUvUvu1wFhK/SeDGGVC3/PIzM3AxY9zrWM4CwfwGZgbZDXf3IJwSUIxGMrwDPcHUysv4YT4e3mTUiPC9lPCZfYaA='};
 const $=s=>document.getElementById(s);
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let sel=null;
@@ -121,6 +121,9 @@ async function loadRw(){const jn=jenis;$('rw').innerHTML='<div class="m">Memuat�
 try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=laporan&jenis='+jn);const j=await r.json();if(!j.ok)throw 0;if(jn!=jenis)return;
 $('rw').innerHTML=j.laporan.length?j.laporan.map(x=>`<div class="i" style="cursor:default"><b>${e(x.id)}</b> · ${e(x.nm)}<br><small>🕒 ${e(x.w)} · ${e(x.al)}${x.tf?' · '+e(x.tf)+'/'+e(x.dy):''} · ${e(x.jl)} · ${e(x.st)} · meter baru ${e(x.mb)} · 👤 ${e(x.pt)}</small></div>`).join(''):'<div class="m">Belum ada laporan.</div>'}
 catch(x){$('rw').innerHTML='<div class="m">Gagal memuat riwayat.</div>'}}
-$('rr').onclick=loadRw;$('f_wk').value=nowL();
+$('rr').onclick=loadRw;
+let DP=null;addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();DP=ev;$('inst').style.display=''});
+$('inst').onclick=async()=>{if(DP){DP.prompt();await DP.userChoice;DP=null;$('inst').style.display='none'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});$('f_wk').value=nowL();
 $('go').onclick=unlock;$('pw').onkeydown=e=>{if(e.key==='Enter')unlock()};
 </script></body></html>
