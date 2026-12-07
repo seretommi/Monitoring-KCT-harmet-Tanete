@@ -32,19 +32,18 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 <div id="out"></div></div>
 <div id="v2" style="display:none"><h1 class="no">📝 Laporan Ganti Meter</h1>
 <div class="seg no"><button id="jg" class="on">Gangguan</button><button id="jb">Berkala</button></div>
-<div class="r no"><label><span id="l_id">ID Pelanggan / No Meter</span> *<input id="f_id" inputmode="numeric" autocomplete="off"></label><div class="l" id="sg" style="max-height:210px;margin-top:6px"></div><div class="m" id="bm"></div>
+<div class="r no"><label><span id="l_id">ID Pelanggan / No Meter</span> *<input id="f_id" inputmode="numeric" autocomplete="off"></label><div class="l" id="sg" style="max-height:210px;margin-top:6px"></div><div class="m" id="bm"></div><button id="kor" class="no" style="display:none;margin-top:8px">✏ Koreksi data pelanggan</button>
 <label><span id="l_nm">Nama pelapor</span> *<input id="f_nm" autocomplete="off"></label>
 <label>Alamat *<input id="f_al" autocomplete="off"></label><div id="bk" style="display:none"><label>No Meter lama<input id="f_ml" autocomplete="off"></label><label>Tarif<input id="f_tf" autocomplete="off"></label><label>Daya<input id="f_dy" autocomplete="off"></label></div>
 <label id="l_jl">Jenis layanan *<select id="f_jl"><option value="">Pilih…</option><option>Pascabayar</option><option>Prabayar</option></select></label>
 <label><span id="l_st">Stand / sisa token</span> *<input id="f_st" autocomplete="off"></label>
 <label>Nomor meter baru *<input id="f_mb" inputmode="numeric" autocomplete="off"></label>
 <label>Petugas *<input id="f_pt" autocomplete="off"></label>
-<label>Foto 1 (opsional)<input id="f_f1" type="file" accept="image/*"></label><div class="pv" id="f_f1p"></div>
-<label>Foto 2 (opsional)<input id="f_f2" type="file" accept="image/*"></label><div class="pv" id="f_f2p"></div>
+<label id="l_wk">Waktu lapor *<input id="f_wk" type="datetime-local"></label>
 <button id="sub">Kirim laporan</button><div class="m" id="lm"></div></div>
 <h3 class="no" id="rt">Riwayat laporan Gangguan</h3><button id="rr" class="no">↻ Muat riwayat</button><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div></div></div>
 <script>
-let D=[],API='',KEY='';const ENC={s:'mnt6E+NDhidPXVZveZQqSw==',i:'WgY7m/S94vSF8K4u',n:600000,d:'bULp5m9PomfwXdG7RcCyOeNZlQQY/mtHG7mJaIgi65KYz8+P83n+JLaS8bzUzEXBCMEtrRwiDn4M9B58fRaz3XlaQOA/lSHlsrtWMKcZ2Sf8LX62TsgEKDYSfmov9x9MhVeAdCXfd/z0WJIMOFwyXhQDjLwSogWE2Xw/+PslcaroMWkBg8IPybHzCEmMHu7KhZADm7Rc/kP36cPkzIXo31r6sxMtnlI='};
+let D=[],API='',KEY='';const ENC={s:'LVnSLC7/68eGzGCClunsAg==',i:'IIRHmewO3ZNMVnXB',n:600000,d:'KkPY4EoJRzYCfYGHxVvniUIiFVSlMXl1P4PrAss68F8t8tyhmpkNbll2Qm/UNbUvoxiNfTe/DU1yoYCkcOVo6ABSJ2i5eXD4+lDEjwl3f3vC7Yu32W8ODsMwm87s+scEoEWTwj0Qh6aQW8/4CLHmfsu7qpjf38WaFYfZHRmNDR7nOwXEEtbaJoZ2SpfibDQKGPtZM8Nyz1a+6hdrRWPq+DS5oNaPEFg='};
 const $=s=>document.getElementById(s);
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let sel=null;
@@ -85,43 +84,43 @@ const o=JSON.parse(new TextDecoder().decode(p));API=o.u;KEY=o.k;ok=1}
 catch(x){$('er').textContent='Password salah'}
 if(ok){document.body.classList.add('ok');await sync();list();if(D.length)show(D[0],1)}
 $('go').disabled=false;$('go').textContent='Buka'}
-let jenis='GANGGUAN',BK=null;
+let jenis='GANGGUAN',BK=null,koreksi=false;
+function korUI(show){koreksi=false;$('kor').style.display=show?'':'none'}
 const nj=v=>/^PRA/i.test(v)?'Prabayar':v?'Pascabayar':'';
 const ro=b=>['f_nm','f_al','f_ml','f_tf','f_dy'].forEach(i=>$(i).readOnly=b);
 function jlc(){const v=$('f_jl').value;$('l_st').textContent=v=='Pascabayar'?'Stand meter':v=='Prabayar'?'Sisa token (kWh)':'Stand / sisa token'}
-function tab(n){$('v1').style.display=n==1?'':'none';$('v2').style.display=n==2?'':'none';$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2);if(n==2){if(jenis=='BERKALA')loadBk();loadRw()}}
+function tab(n){$('v1').style.display=n==1?'':'none';$('v2').style.display=n==2?'':'none';$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2);if(n==2){if(jenis=='BERKALA')loadBk();else $('f_wk').value=nowL();loadRw()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
-function setJ(j){jenis=j;const b=j=='BERKALA';$('jg').classList.toggle('on',!b);$('jb').classList.toggle('on',b);$('l_nm').textContent=b?'Nama':'Nama pelapor';$('l_id').textContent=b?'Cari: ID Pelanggan / No Meter / Nama':'ID Pelanggan / No Meter';$('bk').style.display=b?'':'none';$('f_id').inputMode=b?'text':'numeric';$('l_jl').style.display=b?'none':'';$('f_jl').value='';jlc();ro(false);$('sg').innerHTML='';$('bm').textContent='';$('rt').textContent='Riwayat laporan '+(b?'Berkala':'Gangguan');if(b)loadBk();loadRw()}
+function setJ(j){jenis=j;const b=j=='BERKALA';$('jg').classList.toggle('on',!b);$('jb').classList.toggle('on',b);$('l_nm').textContent=b?'Nama':'Nama pelapor';$('l_id').textContent=b?'Cari: ID Pelanggan / No Meter / Nama':'ID Pelanggan / No Meter';$('bk').style.display=b?'':'none';$('f_id').inputMode=b?'text':'numeric';$('l_jl').style.display=b?'none':'';$('l_wk').style.display=b?'none':'';if(!b)$('f_wk').value=nowL();$('f_jl').value='';jlc();ro(false);korUI(false);$('sg').innerHTML='';$('bm').textContent='';$('rt').textContent='Riwayat laporan '+(b?'Berkala':'Gangguan');if(b)loadBk();loadRw()}
 $('jg').onclick=()=>setJ('GANGGUAN');$('jb').onclick=()=>setJ('BERKALA');
 function bmInfo(){$('bm').textContent=BK.length+' pelanggan berkala · '+BK.filter(x=>x.mb).length+' sudah diganti ✓ (ketik untuk mencari)'}
 async function loadBk(){if(BK)return;$('bm').textContent='Memuat data pelanggan berkala…';
 try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=berkala');const j=await r.json();if(!j.ok)throw 0;BK=j.rows;bmInfo()}
 catch(x){$('bm').textContent='Gagal memuat data berkala. Isi manual atau coba lagi.'}}
-$('f_id').oninput=()=>{if($('f_nm').readOnly){['f_ml','f_nm','f_al','f_tf','f_dy','f_jl'].forEach(i=>$(i).value='');jlc();$('bm').textContent=BK?BK.length+' pelanggan berkala · '+BK.filter(x=>x.mb).length+' sudah diganti ✓ (ketik untuk mencari)':''}ro(false);if(jenis!='BERKALA'||!BK)return;const q=$('f_id').value.trim().toLowerCase();if(q.length<3){$('sg').innerHTML='';return}
+$('f_id').oninput=()=>{korUI(false);if($('f_nm').readOnly){['f_ml','f_nm','f_al','f_tf','f_dy','f_jl'].forEach(i=>$(i).value='');jlc();$('bm').textContent=BK?BK.length+' pelanggan berkala · '+BK.filter(x=>x.mb).length+' sudah diganti ✓ (ketik untuk mencari)':''}ro(false);if(jenis!='BERKALA'||!BK)return;const q=$('f_id').value.trim().toLowerCase();if(q.length<3){$('sg').innerHTML='';return}
 const r=BK.filter(d=>(d.id+' '+d.mt+' '+d.nm+' '+d.al).toLowerCase().includes(q)).slice(0,8);
 $('sg').innerHTML=r.map(d=>`<div class="i" data-b="${BK.indexOf(d)}"><b>${d.mb?'✅ ':''}${e(d.nm)}</b> <small>· ${e(d.id)} · ${e(d.mt)} · ${e(d.al)}${d.mb?' · sudah diganti':''}</small></div>`).join('')||'<div class="m">Tidak ditemukan. Isi data secara manual.</div>'};
-$('sg').onclick=ev=>{const i=ev.target.closest('.i');if(!i)return;const d=BK[i.dataset.b];$('f_id').value=d.id||d.mt;$('f_ml').value=d.mt;$('f_nm').value=d.nm;$('f_al').value=d.al;$('f_tf').value=d.tf;$('f_dy').value=d.dy;$('f_jl').value=nj(d.jl);jlc();$('l_jl').style.display=nj(d.jl)?'none':'';ro(true);$('sg').innerHTML='';
+$('sg').onclick=ev=>{const i=ev.target.closest('.i');if(!i)return;const d=BK[i.dataset.b];$('f_id').value=d.id||d.mt;$('f_ml').value=d.mt;$('f_nm').value=d.nm;$('f_al').value=d.al;$('f_tf').value=d.tf;$('f_dy').value=d.dy;$('f_jl').value=nj(d.jl);jlc();$('l_jl').style.display=nj(d.jl)?'none':'';ro(true);korUI(true);$('sg').innerHTML='';
 $('bm').textContent=(d.mb?`⚠ Sudah dilaporkan: meter baru ${d.mb}, petugas ${d.pt||'-'}. Mengirim lagi akan menimpa.`:'Data terisi dari spreadsheet berkala ✓')+(nj(d.jl)?' · '+nj(d.jl):' · jenis layanan kosong, pilih manual')};
 $('f_jl').onchange=jlc;
-['f_f1','f_f2'].forEach(i=>$(i).onchange=()=>{const f=$(i).files[0];$(i+'p').innerHTML=f?`<img src="${URL.createObjectURL(f)}">`:''});
-function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75).split(',')[1])};im.onerror=no;im.src=u})}
+$('kor').onclick=()=>{koreksi=true;ro(false);$('l_jl').style.display='';$('kor').style.display='none';$('bm').textContent='Mode koreksi: ubah datanya lalu kirim. Data pelanggan di spreadsheet akan diperbarui.'};
+function nowL(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
 async function kirim(){const g=i=>$(i).value.trim();const v={id:g('f_id'),nm:g('f_nm'),al:g('f_al'),jl:g('f_jl'),st:g('f_st'),mb:g('f_mb'),pt:g('f_pt')};
-if(jenis=='BERKALA'){v.ml=g('f_ml');v.tf=g('f_tf');v.dy=g('f_dy')}
+if(jenis=='BERKALA'){v.ml=g('f_ml');v.tf=g('f_tf');v.dy=g('f_dy')}else v.wk=g('f_wk');
 if(jenis=='BERKALA'&&!v.jl){$('l_jl').style.display='';$('lm').textContent='Jenis layanan belum ada di data. Pilih jenis layanan.';return}
 if(!v.id||!v.nm||!v.al||!v.jl||!v.st||!v.mb||!v.pt){$('lm').textContent='Lengkapi semua isian bertanda *';return}
-$('sub').disabled=true;$('lm').textContent='Mengirim… (foto butuh beberapa detik)';
-try{const fs=[];for(const i of ['f_f1','f_f2']){const f=$(i).files[0];if(f)fs.push(await shrink(f))}
-const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:KEY,action:'laporan',jenis:jenis},v,{fotos:fs}))});const j=await r.json();if(!j.ok)throw 0;
-['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb','f_f1','f_f2'].forEach(i=>$(i).value='');$('f_jl').value='';jlc();$('l_jl').style.display=jenis=='BERKALA'?'none':'';ro(false);$('f_f1p').innerHTML='';$('f_f2p').innerHTML='';$('sg').innerHTML='';$('bm').textContent='';$('lm').textContent='Laporan terkirim ✓';
+if(koreksi&&!confirm('Perbarui data pelanggan di spreadsheet?'))return;
+$('sub').disabled=true;$('lm').textContent='Mengirim…';
+try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:KEY,action:'laporan',jenis:jenis,koreksi:koreksi&&jenis=='BERKALA'},v))});const j=await r.json();if(!j.ok)throw 0;
+['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');$('f_jl').value='';jlc();$('l_jl').style.display=jenis=='BERKALA'?'none':'';ro(false);korUI(false);$('f_wk').value=nowL();$('sg').innerHTML='';$('bm').textContent='';$('lm').textContent='Laporan terkirim ✓';
 if(jenis=='BERKALA'){BK=null;loadBk()}loadRw()}
 catch(x){$('lm').textContent='Gagal mengirim. Periksa koneksi lalu coba lagi.'}
 $('sub').disabled=false}
 $('sub').onclick=kirim;
-const lk=(u,t)=>u&&u.startsWith('https://')?` · <a href="${e(u)}" target="_blank" rel="noopener">${t}</a>`:'';
 async function loadRw(){const jn=jenis;$('rw').innerHTML='<div class="m">Memuat…</div>';
 try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=laporan&jenis='+jn);const j=await r.json();if(!j.ok)throw 0;if(jn!=jenis)return;
-$('rw').innerHTML=j.laporan.length?j.laporan.map(x=>`<div class="i" style="cursor:default"><b>${e(x.id)}</b> · ${e(x.nm)}<br><small>${e(x.w)} · ${e(x.al)}${x.tf?' · '+e(x.tf)+'/'+e(x.dy):''} · ${e(x.jl)} · ${e(x.st)} · meter baru ${e(x.mb)} · 👤 ${e(x.pt)}${lk(x.f1,'Foto 1')}${lk(x.f2,'Foto 2')}</small></div>`).join(''):'<div class="m">Belum ada laporan.</div>'}
+$('rw').innerHTML=j.laporan.length?j.laporan.map(x=>`<div class="i" style="cursor:default"><b>${e(x.id)}</b> · ${e(x.nm)}<br><small>🕒 ${e(x.w)} · ${e(x.al)}${x.tf?' · '+e(x.tf)+'/'+e(x.dy):''} · ${e(x.jl)} · ${e(x.st)} · meter baru ${e(x.mb)} · 👤 ${e(x.pt)}</small></div>`).join(''):'<div class="m">Belum ada laporan.</div>'}
 catch(x){$('rw').innerHTML='<div class="m">Gagal memuat riwayat.</div>'}}
-$('rr').onclick=loadRw;
+$('rr').onclick=loadRw;$('f_wk').value=nowL();
 $('go').onclick=unlock;$('pw').onkeydown=e=>{if(e.key==='Enter')unlock()};
 </script></body></html>
