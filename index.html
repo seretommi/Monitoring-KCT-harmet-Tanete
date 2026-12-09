@@ -40,10 +40,12 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 <label>Nomor meter baru *<input id="f_mb" inputmode="numeric" autocomplete="off"></label>
 <label>Petugas *<input id="f_pt" autocomplete="off"></label>
 <label id="l_wk">Waktu lapor *<input id="f_wk" type="datetime-local"></label>
+<label>Foto 1 (opsional)<input id="f_f1" type="file" accept="image/*"></label><div class="pv" id="f_f1p"></div>
+<label>Foto 2 (opsional)<input id="f_f2" type="file" accept="image/*"></label><div class="pv" id="f_f2p"></div>
 <button id="sub">Kirim laporan</button><div class="m" id="lm"></div></div>
 <h3 class="no" id="rt">Riwayat laporan Gangguan</h3><button id="rr" class="no">↻ Muat riwayat</button><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div><div id="rk" class="no" style="display:none"></div></div></div>
 <script>
-let D=[],API='',KEY='';const ENC={s:'ACzKZuPkcgDRRQsLaLIAdg==',i:'7c4jU67m61z4Qrxs',n:600000,d:'iHz65Dwhv3kBOfn9QXBse0sf8ooEDsuUghV1bNWGGyZ19+IxeR1byGPYReQAHEbU9ookKeYtTp23BUG8ovsPrFL+Fs5l3OCHql6p0xVmPDRpk3pvLehV0Cjr6tKFPJmXHpNILGipZt/UkJqMrtevtJZ6W8cLo6v6EKzjzzrXSnueizFDWy2yG72c6oWj8hfxuTLQY6B+gAk3fOuf/muF1sFEgPpcHgA='};
+let D=[],API='',KEY='';const ENC={s:'qmkk9BMJVXH1lSPPNlAfJQ==',i:'sP+itrdC6LtH6Y/H',n:600000,d:'eJ+DvaDMUa0S4i2XvY3WP15V2B/Zss3TxI70aTZxaG/V9pdOyCgNI9erEJlRCZFQlUOzPHxhEZ4cwycRHk/FopoAuVsHBlzqJpwQA/s0HLq/fL2a0chEQUmXGHM7pnzv/wghDlZ+BNZhIIeS8WVKMq1Y1tjEKqG1czYX/hnfHnz25um4d3QGBWsDeNSHZ4fmZKwuf11JkaNmk0RQpr8cipojj7vKWwI='};
 const $=s=>document.getElementById(s);
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let sel=null;
@@ -111,15 +113,17 @@ if(jenis=='BERKALA'&&!v.jl){$('l_jl').style.display='';$('lm').textContent='Jeni
 if(!v.id||!v.nm||!v.al||!v.jl||!v.st||!v.mb||!v.pt){$('lm').textContent='Lengkapi semua isian bertanda *';return}
 if(koreksi&&!confirm('Perbarui data pelanggan di spreadsheet?'))return;
 $('sub').disabled=true;$('lm').textContent='Mengirim…';
+const fl=[];for(const i of ['f_f1','f_f2']){const f=$(i).files[0];if(f)fl.push(f)}
+if(fl.length){try{const ls=await upMega(fl,v.id);v.f1=ls[0]||'';v.f2=ls[1]||''}catch(x){$('lm').textContent='Foto gagal diunggah ke MEGA ('+((x&&x.message)||x)+'). Coba lagi, atau kosongkan foto lalu kirim.';$('sub').disabled=false;return}}
 try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:KEY,action:'laporan',jenis:jenis,koreksi:koreksi&&jenis=='BERKALA'},v))});const j=await r.json();if(!j.ok)throw 0;
-['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');$('f_jl').value='';jlc();$('l_jl').style.display=jenis=='BERKALA'?'none':'';ro(false);korUI(false);$('f_wk').value=nowL();$('sg').innerHTML='';$('bm').textContent='';$('lm').textContent='Laporan terkirim ✓';
+['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');['f_f1','f_f2'].forEach(i=>{$(i).value='';$(i+'p').innerHTML=''});$('f_jl').value='';jlc();$('l_jl').style.display=jenis=='BERKALA'?'none':'';ro(false);korUI(false);$('f_wk').value=nowL();$('sg').innerHTML='';$('bm').textContent='';$('lm').textContent='Laporan terkirim ✓';
 if(jenis=='BERKALA'){BK=null;loadBk()}loadRw()}
 catch(x){$('lm').textContent='Gagal mengirim. Periksa koneksi lalu coba lagi.'}
 $('sub').disabled=false}
 $('sub').onclick=kirim;
 async function loadRw(){const jn=jenis;$('rw').innerHTML='<div class="m">Memuat…</div>';
 try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=laporan&jenis='+jn);const j=await r.json();if(!j.ok)throw 0;if(jn!=jenis)return;
-$('rw').innerHTML=j.laporan.length?j.laporan.map(x=>`<div class="i" style="cursor:default"><b>${e(x.id)}</b> · ${e(x.nm)}<br><small>🕒 ${e(x.w)} · ${e(x.al)}${x.tf?' · '+e(x.tf)+'/'+e(x.dy):''} · ${e(x.jl)} · ${e(x.st)} · meter baru ${e(x.mb)} · 👤 ${e(x.pt)}</small></div>`).join(''):'<div class="m">Belum ada laporan.</div>'}
+$('rw').innerHTML=j.laporan.length?j.laporan.map(x=>`<div class="i" style="cursor:default"><b>${e(x.id)}</b> · ${e(x.nm)}<br><small>🕒 ${e(x.w)} · ${e(x.al)}${x.tf?' · '+e(x.tf)+'/'+e(x.dy):''} · ${e(x.jl)} · ${e(x.st)} · meter baru ${e(x.mb)} · 👤 ${e(x.pt)}${lk(x.f1,'Foto 1')}${lk(x.f2,'Foto 2')}</small></div>`).join(''):'<div class="m">Belum ada laporan.</div>'}
 catch(x){$('rw').innerHTML='<div class="m">Gagal memuat riwayat.</div>'}}
 $('rr').onclick=loadRw;
 function ll(d){let a=parseFloat(d.x),b=parseFloat(d.y);if(isNaN(a)||isNaN(b))return null;if(Math.abs(a)>90&&Math.abs(b)<=90)[a,b]=[b,a];return [a,b]}
@@ -141,6 +145,22 @@ const G=j.laporan,done=BK.filter(x=>x.mb),n=BK.length,pc=n?Math.round(done.lengt
 $('rk').innerHTML=`<button id="rkr">↻ Muat ulang rekap</button><h3>Rekap Berkala</h3><div class="cds">${card(n,'Total pelanggan')}${card(done.length,'Sudah diganti')}${card(n-done.length,'Belum diganti')}${card(pc+'%','Progres')}</div><div class="pb"><i style="width:${pc}%"></i></div>${rkTbl('Berkala per petugas',byCnt(cnt(done,x=>x.pt)))}${rkTbl('Berkala per tanggal lapor',byDate(cnt(done,x=>(x.w||'').slice(0,10))))}<h3>Rekap Gangguan</h3><div class="cds">${card(G.length,'Total laporan')}</div>${rkTbl('Gangguan per petugas',byCnt(cnt(G,x=>x.pt)))}${rkTbl('Gangguan per tanggal lapor',byDate(cnt(G,x=>(x.w||'').slice(0,10))))}${rkTbl('Gangguan per jenis layanan',byCnt(cnt(G,x=>x.jl)))}`;
 $('rkr').onclick=loadRk}
 catch(x){$('rk').innerHTML='<div class="m">Gagal memuat rekap.</div>'}}
+const lk=(u,t)=>u&&u.startsWith('https://')?` · <a href="${e(u)}" target="_blank" rel="noopener">${t}</a>`:'';
+['f_f1','f_f2'].forEach(i=>$(i).onchange=()=>{const f=$(i).files[0];$(i+'p').innerHTML=f?`<img src="${URL.createObjectURL(f)}">`:''});
+function shrinkB(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('gambar')),'image/jpeg',.75)};im.onerror=()=>no(new Error('gambar tidak terbaca'));im.src=u})}
+let CFG=null,MG=null,MGP=null;
+function loadMega(){if(window.mega)return Promise.resolve();if(MGP)return MGP;
+const U=['https://unpkg.com/megajs@1.3.10/dist/main.browser-umd.js','https://unpkg.com/megajs@1/dist/main.browser-umd.js'];
+MGP=(async()=>{for(const u of U){try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});if(window.mega)return}catch(x){}}MGP=null;throw new Error('library MEGA tidak termuat')})();return MGP}
+async function getCfg(){if(CFG)return CFG;const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=mega');const j=await r.json();if(!j.ok)throw new Error('akun MEGA belum diatur');CFG=j;return j}
+async function upMega(files,id){$('lm').textContent='Menyiapkan MEGA…';await loadMega();const c=await getCfg();
+if(!MG){MG=new window.mega.Storage({email:c.e,password:c.p});await MG.ready}
+let dir=MG.root;try{dir=(MG.root.children||[]).find(f=>f.directory&&f.name=='Foto SIMETER')||await MG.mkdir('Foto SIMETER')}catch(x){dir=MG.root}
+const st=new Date().toISOString().slice(0,19).replace(/[-:T]/g,''),out=[];
+for(let i=0;i<files.length;i++){$('lm').textContent='Mengunggah foto '+(i+1)+' dari '+files.length+'…';const b=await shrinkB(files[i]),buf=new Uint8Array(await b.arrayBuffer());
+const nm=(jenis+'_'+id.replace(/[^\w-]/g,'').slice(0,30)+'_'+st+'_'+(i+1)+'.jpg');
+const f=await dir.upload({name:nm,size:buf.length},buf).complete;out.push(await f.link())}
+return out}
 let DP=null;addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();DP=ev;$('inst').style.display=''});
 $('inst').onclick=async()=>{if(DP){DP.prompt();await DP.userChoice;DP=null;$('inst').style.display='none'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});$('f_wk').value=nowL();
