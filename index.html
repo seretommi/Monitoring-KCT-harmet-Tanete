@@ -41,7 +41,7 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 <label>Petugas *<input id="f_pt" autocomplete="off"></label>
 <label id="l_wk">Waktu lapor *<input id="f_wk" type="datetime-local"></label>
 <button id="sub">Kirim laporan</button><div class="m" id="lm"></div></div>
-<h3 class="no" id="rt">Riwayat laporan Gangguan</h3><button id="rr" class="no">↻ Muat riwayat</button><div id="rd" class="no"></div><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div><div id="rk" class="no" style="display:none"></div></div></div>
+<h3 class="no" id="rt">Riwayat laporan Gangguan</h3><button id="rr" class="no">↻ Muat riwayat</button><input id="rs" class="no" placeholder="🔎 Cari laporan yang sudah terinput: ID, nama, alamat, petugas, tanggal…" autocomplete="off" style="margin-top:10px"><div class="m no" id="rc"></div><div id="rd" class="no"></div><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div><div id="rk" class="no" style="display:none"></div></div></div>
 <script>
 let D=[],API='',KEY='';const ENC={s:'9o0E3N8IOyHz5bp5upuFhw==',i:'mgCXQfoMn/w29Pju',n:600000,d:'qp2vMRlNW23BbPrRmOqN5x/qGMdtADzYTFimmiGHfInFlvwhXVWImWwcGLaKpfRRYCiGLKQ1l3HaD67woESE0vXZMOkSJR+Tltt/Z/WaxG6ABL4XSSUe+/Ln0pcLJTB9otPkBy2SgCX7cytZz0+ozOLL+GNGr1+Q53fDTrXBwtWnLOg8PVQsz5I7QqG01mP/eaDKFCTZAWreLx6/n6MlxB0hEbzOvEU='};
 const $=s=>document.getElementById(s);
@@ -91,7 +91,7 @@ const ro=b=>['f_nm','f_al','f_ml','f_tf','f_dy'].forEach(i=>$(i).readOnly=b);
 function jlc(){const v=$('f_jl').value;$('l_st').textContent=v=='Pascabayar'?'Stand meter':v=='Prabayar'?'Sisa token (kWh)':'Stand / sisa token'}
 function tab(n){$('v1').style.display=n==1?'':'none';$('v2').style.display=n==2?'':'none';$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2);if(n==2){if(RK){loadRk();return}if(jenis=='BERKALA')loadBk();else $('f_wk').value=nowL();loadRw()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
-function setJ(j){if(j=='REKAP'){rkOn(true);return}rkOn(false);jenis=j;const b=j=='BERKALA';$('jg').classList.toggle('on',!b);$('jb').classList.toggle('on',b);$('l_nm').textContent=b?'Nama':'Nama pelapor';$('l_id').textContent=b?'Cari: ID Pelanggan / No Meter / Nama':'ID Pelanggan / No Meter';$('bk').style.display=b?'':'none';$('f_id').inputMode=b?'text':'numeric';$('l_jl').style.display=b?'none':'';$('l_wk').style.display=b?'none':'';if(!b)$('f_wk').value=nowL();$('f_jl').value='';jlc();ro(false);korUI(false);$('sg').innerHTML='';$('bm').textContent='';$('rt').textContent='Riwayat laporan '+(b?'Berkala':'Gangguan');if(b)loadBk();loadRw()}
+function setJ(j){if(j=='REKAP'){rkOn(true);return}rkOn(false);jenis=j;const b=j=='BERKALA';$('jg').classList.toggle('on',!b);$('jb').classList.toggle('on',b);$('l_nm').textContent=b?'Nama':'Nama pelapor';$('l_id').textContent=b?'Cari: ID Pelanggan / No Meter / Nama':'ID Pelanggan / No Meter';$('bk').style.display=b?'':'none';$('f_id').inputMode=b?'text':'numeric';$('l_jl').style.display=b?'none':'';$('l_wk').style.display=b?'none':'';if(!b)$('f_wk').value=nowL();$('f_jl').value='';jlc();ro(false);korUI(false);$('sg').innerHTML='';$('bm').textContent='';$('rs').value='';$('rt').textContent='Riwayat laporan '+(b?'Berkala':'Gangguan');if(b)loadBk();loadRw()}
 $('jg').onclick=()=>setJ('GANGGUAN');$('jb').onclick=()=>setJ('BERKALA');
 function bmInfo(){$('bm').textContent=BK.length+' pelanggan berkala · '+BK.filter(x=>x.mb).length+' sudah diganti ✓ (ketik untuk mencari)'}
 async function loadBk(){if(BK)return;$('bm').textContent='Memuat data pelanggan berkala…';
@@ -119,8 +119,8 @@ catch(x){$('lm').textContent='Gagal mengirim. Periksa koneksi lalu coba lagi.'}
 $('sub').disabled=false}
 $('sub').onclick=kirim;
 async function loadRw(){const jn=jenis;$('rd').innerHTML='';$('rw').innerHTML='<div class="m">Memuat…</div>';
-try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=laporan&jenis='+jn);const j=await r.json();if(!j.ok)throw 0;if(jn!=jenis)return;
-RW=j.laporan;$('rw').innerHTML=j.laporan.length?j.laporan.map((x,i)=>`<div class="i" data-r="${i}" style="cursor:pointer"><b>${e(x.id)}</b> · ${e(x.nm)}<br><small>🕒 ${e(x.w)} · ${e(x.al)}${x.tf?' · '+e(x.tf)+'/'+e(x.dy):''} · ${e(x.jl)} · ${e(x.st)} · meter baru ${e(x.mb)} · 👤 ${e(x.pt)}</small></div>`).join(''):'<div class="m">Belum ada laporan.</div>'}
+try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=laporan&all=1&jenis='+jn);const j=await r.json();if(!j.ok)throw 0;if(jn!=jenis)return;
+RW=j.laporan;renderRw()}
 catch(x){$('rw').innerHTML='<div class="m">Gagal memuat riwayat.</div>'}}
 $('rr').onclick=loadRw;
 function ll(d){let a=parseFloat(d.x),b=parseFloat(d.y);if(isNaN(a)||isNaN(b))return null;if(Math.abs(a)>90&&Math.abs(b)<=90)[a,b]=[b,a];return [a,b]}
@@ -134,7 +134,7 @@ let TR=false,RK=false;
 function tokRk(){const n=D.length,ad=D.filter(x=>x.pt).length;$('tp').innerHTML=`<div class="cds">${card(n,'Total data token')}${card(ad,'Petugas terisi')}${card(n-ad,'Petugas belum terisi')}</div>${rkTbl('Per jenis agenda',byCnt(cnt(D,x=>x.jn)))}${rkTbl('Per petugas',byCnt(cnt(D,x=>x.pt)))}${rkTbl('Per tanggal transaksi',byDate(cnt(D,x=>x.tg)))}`}
 function trOn(on){TR=on;['q','c','l','out'].forEach(i=>$(i).style.display=on?'none':'');$('tp').style.display=on?'':'none';$('rkt').textContent=on?'← Kembali':'📊 Rekap';if(on)tokRk()}
 $('rkt').onclick=()=>trOn(!TR);
-function rkOn(on){RK=on;['fm','rt','rr','rw','rd'].forEach(i=>$(i).style.display=on?'none':'');$('rk').style.display=on?'':'none';$('jr').classList.toggle('on',on);if(on){$('jg').classList.remove('on');$('jb').classList.remove('on');loadRk()}}
+function rkOn(on){RK=on;['fm','rt','rr','rs','rc','rw','rd'].forEach(i=>$(i).style.display=on?'none':'');$('rk').style.display=on?'':'none';$('jr').classList.toggle('on',on);if(on){$('jg').classList.remove('on');$('jb').classList.remove('on');loadRk()}}
 $('jr').onclick=()=>setJ('REKAP');
 async function loadRk(){$('rk').innerHTML='<div class="m">Memuat rekap…</div>';
 try{BK=null;await loadBk();const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=laporan&jenis=GANGGUAN&all=1');const j=await r.json();if(!j.ok||!BK)throw 0;
@@ -151,6 +151,11 @@ if(baru)$('f_mb').value=d.mt;
 if(d.pt)$('f_pt').value=d.pt;
 $('lm').textContent=baru?'Nomor meter baru diisi dari nomor meter di data token. Periksa kembali.':'';
 scrollTo(0,0);$('f_st').focus()}
+function renderRw(){const q=$('rs').value.toLowerCase().trim();
+const A=q?RW.filter(x=>[x.w,x.id,x.mt,x.nm,x.al,x.pt,x.mb,x.jl,x.st,x.tf,x.dy].join(' ').toLowerCase().includes(q)):RW;
+$('rc').textContent=q?A.length+' laporan ditemukan'+(A.length>50?' (menampilkan 50 pertama, persempit pencarian)':''):RW.length+' laporan tersimpan'+(RW.length>50?' · menampilkan 50 terbaru, ketik untuk mencari':'');
+$('rw').innerHTML=A.length?A.slice(0,50).map(x=>`<div class="i" data-r="${RW.indexOf(x)}" style="cursor:pointer"><b>${e(x.id)}</b> · ${e(x.nm)}<br><small>🕒 ${e(x.w)} · ${e(x.al)}${x.tf?' · '+e(x.tf)+'/'+e(x.dy):''} · ${e(x.jl)} · ${e(x.st)} · meter baru ${e(x.mb)} · 👤 ${e(x.pt)}</small></div>`).join(''):'<div class="m">'+(q?'Tidak ada laporan yang cocok.':'Belum ada laporan.')+'</div>'}
+$('rs').oninput=renderRw;
 function cpTxt(t,b){const o=b.textContent,ok=()=>{b.textContent='Tersalin ✓';setTimeout(()=>b.textContent=o,1800)},fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}a.remove()};
 try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}}
 function cpAll(b){const d=sel;if(!d)return;const T=[['KEY CHANGE TOKEN 1',d.t1],['KEY CHANGE TOKEN 2',d.t2],['CLEAR TAMPER 1',d.c1],['SET MAX POWER LOAD',d.mx],['CLEAR TAMPER 2',d.c2]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]);
