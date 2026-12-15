@@ -61,11 +61,11 @@ function show(d,ns){sel=d;list();
  ${F('Tarif / Daya',d.tf+' / '+d.dy)}${F('Tgl Transaksi',d.tg)}<div class="f"><span>Petugas</span><span id="ptrow">: ${e(d.pt)||'-'} <button class="no" id="ed">✏ Ubah</button></span></div><div id="pm" class="m no"></div>${F('Koordinat',c?c[0]+', '+c[1]:'')}</div></div>
  <h3>Data Token :</h3>${T('KEY CHANGE TOKEN 1',d.t1)}${T('KEY CHANGE TOKEN 2',d.t2)}${T('CLEAR TAMPER 1',d.c1)}${T('SET MAX POWER LOAD',d.mx)}${T('CLEAR TAMPER 2',d.c2)}<div class="no" style="margin-top:10px"><button id="cpall">📋 Salin semua token</button></div>
  <div class="ft">TANETE, ${e(d.tg)}</div></div>
- <div class="bar no">${map}<button onclick="print()">🖨 Cetak</button></div>`;
+ <div class="bar no">${map}<button onclick="print()">🖨 Cetak</button><button id="tolap">📝 Lapor Ganti Meter Berkala</button></div>`;
  if(!ns)$('out').scrollIntoView({behavior:'smooth'});}
 $('q').oninput=list;
 $('l').onclick=ev=>{const i=ev.target.closest('.i');if(i)show(D[i.dataset.i])};
-$('out').onclick=ev=>{const id=ev.target.id;if(id==='cpall')return cpAll(ev.target);if(id==='ed')return editPt();if(id==='ptc')return show(sel,1);if(id==='pts')return savePt();const b=ev.target.closest('[data-c]');if(b){try{navigator.clipboard.writeText(b.dataset.c);b.textContent='Tersalin ✓'}catch(x){}}};
+$('out').onclick=ev=>{const id=ev.target.id;if(id==='cpall')return cpAll(ev.target);if(id==='tolap')return toLap();if(id==='ed')return editPt();if(id==='ptc')return show(sel,1);if(id==='pts')return savePt();const b=ev.target.closest('[data-c]');if(b){try{navigator.clipboard.writeText(b.dataset.c);b.textContent='Tersalin ✓'}catch(x){}}};
 const B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 function editPt(){$('ptrow').innerHTML=`: <input id="pti" value="${e(sel.pt)}" maxlength="60" placeholder="Nama petugas" style="width:55%;padding:6px"> <button id="pts">Simpan</button> <button id="ptc">Batal</button>`;$('pti').focus()}
 async function savePt(){const v=$('pti').value.trim();$('pm').textContent='Menyimpan…';
@@ -100,8 +100,9 @@ catch(x){$('bm').textContent='Gagal memuat data berkala. Isi manual atau coba la
 $('f_id').oninput=()=>{korUI(false);if($('f_nm').readOnly){['f_ml','f_nm','f_al','f_tf','f_dy','f_jl'].forEach(i=>$(i).value='');jlc();$('bm').textContent=BK?BK.length+' pelanggan berkala · '+BK.filter(x=>x.mb).length+' sudah diganti ✓ (ketik untuk mencari)':''}ro(false);if(jenis!='BERKALA'||!BK)return;const q=$('f_id').value.trim().toLowerCase();if(q.length<3){$('sg').innerHTML='';return}
 const r=BK.filter(d=>(d.id+' '+d.mt+' '+d.nm+' '+d.al).toLowerCase().includes(q)).slice(0,8);
 $('sg').innerHTML=r.map(d=>`<div class="i" data-b="${BK.indexOf(d)}"><b>${d.mb?'✅ ':''}${e(d.nm)}</b> <small>· ${e(d.id)} · ${e(d.mt)} · ${e(d.al)}${d.mb?' · sudah diganti':''}</small></div>`).join('')||'<div class="m">Tidak ditemukan. Isi data secara manual.</div>'};
-$('sg').onclick=ev=>{const i=ev.target.closest('.i');if(!i)return;const d=BK[i.dataset.b];$('f_id').value=d.id||d.mt;$('f_ml').value=d.mt;$('f_nm').value=d.nm;$('f_al').value=d.al;$('f_tf').value=d.tf;$('f_dy').value=d.dy;$('f_jl').value=nj(d.jl);jlc();$('l_jl').style.display=nj(d.jl)?'none':'';ro(true);korUI(true);$('sg').innerHTML='';
-$('bm').textContent=(d.mb?`⚠ Sudah dilaporkan: meter baru ${d.mb}, petugas ${d.pt||'-'}. Mengirim lagi akan menimpa.`:'Data terisi dari spreadsheet berkala ✓')+(nj(d.jl)?' · '+nj(d.jl):' · jenis layanan kosong, pilih manual')};
+function pickBk(d){$('f_id').value=d.id||d.mt;$('f_ml').value=d.mt;$('f_nm').value=d.nm;$('f_al').value=d.al;$('f_tf').value=d.tf;$('f_dy').value=d.dy;$('f_jl').value=nj(d.jl);jlc();$('l_jl').style.display=nj(d.jl)?'none':'';ro(true);korUI(true);$('sg').innerHTML='';
+$('bm').textContent=(d.mb?`⚠ Sudah dilaporkan: meter baru ${d.mb}, petugas ${d.pt||'-'}. Mengirim lagi akan menimpa.`:'Data terisi dari spreadsheet berkala ✓')+(nj(d.jl)?' · '+nj(d.jl):' · jenis layanan kosong, pilih manual')}
+$('sg').onclick=ev=>{const i=ev.target.closest('.i');if(i)pickBk(BK[i.dataset.b])};
 $('f_jl').onchange=jlc;
 $('kor').onclick=()=>{koreksi=true;ro(false);$('l_jl').style.display='';$('kor').style.display='none';$('bm').textContent='Mode koreksi: ubah datanya lalu kirim. Data pelanggan di spreadsheet akan diperbarui.'};
 function nowL(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
@@ -141,6 +142,15 @@ const G=j.laporan,done=BK.filter(x=>x.mb),n=BK.length,pc=n?Math.round(done.lengt
 $('rk').innerHTML=`<button id="rkr">↻ Muat ulang rekap</button><h3>Rekap Berkala</h3><div class="cds">${card(n,'Total pelanggan')}${card(done.length,'Sudah diganti')}${card(n-done.length,'Belum diganti')}${card(pc+'%','Progres')}</div><div class="pb"><i style="width:${pc}%"></i></div>${rkTbl('Berkala per petugas',byCnt(cnt(done,x=>x.pt)))}${rkTbl('Berkala per tanggal lapor',byDate(cnt(done,x=>(x.w||'').slice(0,10))))}<h3>Rekap Gangguan</h3><div class="cds">${card(G.length,'Total laporan')}</div>${rkTbl('Gangguan per petugas',byCnt(cnt(G,x=>x.pt)))}${rkTbl('Gangguan per tanggal lapor',byDate(cnt(G,x=>(x.w||'').slice(0,10))))}${rkTbl('Gangguan per jenis layanan',byCnt(cnt(G,x=>x.jl)))}`;
 $('rkr').onclick=loadRk}
 catch(x){$('rk').innerHTML='<div class="m">Gagal memuat rekap.</div>'}}
+async function toLap(){const d=sel;if(!d)return;rkOn(false);tab(2);setJ('BERKALA');await loadBk();
+['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');$('f_jl').value='';jlc();ro(false);korUI(false);
+const m=BK&&BK.find(x=>x.id&&String(x.id).trim()===String(d.id).trim());
+const baru=/GANTI/i.test(d.jn||'')&&d.mt;
+if(m){pickBk(m)}else{$('f_id').value=d.id;$('f_nm').value=d.nm;$('f_al').value=d.al;$('f_tf').value=d.tf;$('f_dy').value=d.dy;if(!baru)$('f_ml').value=d.mt||'';$('f_jl').value='Prabayar';jlc();$('l_jl').style.display='none';$('bm').textContent='Pelanggan tidak ada di daftar berkala. Data diisi dari data token (Prabayar), silakan periksa.'}
+if(baru)$('f_mb').value=d.mt;
+if(d.pt)$('f_pt').value=d.pt;
+$('lm').textContent=baru?'Nomor meter baru diisi dari nomor meter di data token. Periksa kembali.':'';
+scrollTo(0,0);$('f_st').focus()}
 function cpTxt(t,b){const o=b.textContent,ok=()=>{b.textContent='Tersalin ✓';setTimeout(()=>b.textContent=o,1800)},fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}a.remove()};
 try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}}
 function cpAll(b){const d=sel;if(!d)return;const T=[['KEY CHANGE TOKEN 1',d.t1],['KEY CHANGE TOKEN 2',d.t2],['CLEAR TAMPER 1',d.c1],['SET MAX POWER LOAD',d.mx],['CLEAR TAMPER 2',d.c2]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]);
