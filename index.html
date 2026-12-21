@@ -25,7 +25,7 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 .pv img{height:90px;border-radius:6px;margin-top:6px}#sub{width:100%;padding:12px;font-size:16px;background:var(--ac);color:#fff;margin-top:16px}
 .cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}.cd{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;text-align:center}.cd b{display:block;font-size:24px}.cd span{font-size:12px;color:var(--mu)}table.rtb{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd)}table.rtb td{padding:7px 10px;border-bottom:1px solid var(--bd)}table.rtb td:last-child{text-align:right;font-weight:700;width:80px}.pb{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-bottom:6px}.pb i{display:block;height:100%;background:var(--ac)}.hr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}.hr h3{margin:0}.hr input{flex:1;min-width:200px;width:auto}
 @media print{.no{display:none}body{background:#fff;color:#000}.r{border:0}}
-</style></head><body><div class="w">
+.ftv img{max-width:100%;border-radius:8px;margin-top:6px;display:block}.ftb{padding:3px 9px}</style></head><body><div class="w">
 <div id="lock" style="max-width:340px;margin:12vh auto;text-align:center"><h1>⚡ SIMETER Tanete</h1><p class="m">Sistem Informasi Meter · ULP Tanete<br>Masukkan password untuk membuka data</p><input id="pw" type="password" placeholder="Password" autocomplete="off"><div id="er" style="color:#d33;min-height:22px;margin:6px 0"></div><button id="go" style="padding:10px 28px">Buka</button><div style="margin-top:22px"><button id="inst" style="display:none">📲 Pasang aplikasi di HP</button></div></div>
 <div class="no" style="font-weight:700;font-size:20px;margin:2px 0 10px">⚡ SIMETER Tanete</div><div class="tabs no"><button id="t1" class="on">🔎 Cek Token</button><button id="t2">📝 Laporan Ganti Meter</button></div><div id="v1"><h1 class="no">🔎 Cek Token Prepaid</h1>
 <div class="no"><input id="q" placeholder="Cari No Agenda / ID Pelanggan / Nama / No Meter / Alamat…" autofocus>
@@ -41,6 +41,8 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 <label>Nomor meter baru *<input id="f_mb" inputmode="numeric" autocomplete="off"></label>
 <label>Petugas *<input id="f_pt" autocomplete="off"></label>
 <label id="l_wk">Waktu lapor *<input id="f_wk" type="datetime-local"></label>
+<label>Foto 1 (opsional)<input id="f_f1" type="file" accept="image/*"></label><div class="pv" id="f_f1p"></div>
+<label>Foto 2 (opsional)<input id="f_f2" type="file" accept="image/*"></label><div class="pv" id="f_f2p"></div>
 <button id="sub">Kirim laporan</button><div class="m" id="lm"></div></div>
 <div class="hr no" id="hr"><h3 id="rt">Riwayat laporan Gangguan</h3><input id="rs" placeholder="🔎 Cari: ID, nama, alamat, petugas, tanggal…" autocomplete="off"></div><button id="rr" class="no">↻ Muat riwayat</button><div class="m no" id="rc"></div><div id="rd" class="no"></div><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div><div id="rk" class="no" style="display:none"></div></div></div>
 <script>
@@ -49,7 +51,7 @@ const $=s=>document.getElementById(s);
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let sel=null;
 function list(){const q=$('q').value.toLowerCase().trim();
- const r=q?D.filter(d=>(d.ag+d.id+d.nm+d.mt+d.al+d.pt).toLowerCase().includes(q)):D;
+ const r=q?D.filter(d=>(d.ag+d.id+d.nm+d.mt+(d.ml||'')+d.al+d.pt).toLowerCase().includes(q)):D;
  $('c').textContent=r.length+' data'+(q?' ditemukan':'')+(r.length>60?' (menampilkan 60 pertama)':'');
  $('l').innerHTML=r.slice(0,60).map(d=>`<div class="i${d===sel?' s':''}" data-i="${D.indexOf(d)}"><b>${e(d.nm)}</b> <small>· ${e(d.id)} · ${e(d.al)} · ${e(d.tg)}${d.pt?' · 👤 '+e(d.pt):''}</small></div>`).join('');}
 function show(d,ns){sel=d;list();
@@ -58,7 +60,7 @@ function show(d,ns){sel=d;list();
  const c=ll(d);const map=c?`<a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${c[0]},${c[1]}">📍 Peta</a>`:'';
  $('out').innerHTML=`<div class="r"><div class="h"><b>PT PLN (PERSERO)</b><br>UIW SULSELRABAR · UP3 BULUKUMBA · ULP TANETE</div>
  <div class="t">TOKEN PREPAID</div><h3>Data Pemohon :</h3><div class="g"><div>
- ${F('No Agenda',d.ag)}${F('Jenis Agenda',d.jn)}${F('ID Pelanggan - Meter',d.id+' - '+d.mt)}${F('Nama Pelanggan',d.nm)}${F('Alamat',d.al)}</div><div>
+ ${F('No Agenda',d.ag)}${F('Jenis Agenda',d.jn)}${F(d.ml?'ID Pelanggan - Meter Baru':'ID Pelanggan - Meter',d.id+' - '+d.mt)}${d.ml?F('No Meter Lama',d.ml):''}${F('Nama Pelanggan',d.nm)}${F('Alamat',d.al)}</div><div>
  ${F('Tarif / Daya',d.tf+' / '+d.dy)}${F('Tgl Transaksi',d.tg)}<div class="f"><span>Petugas</span><span id="ptrow">: ${e(d.pt)||'-'} <button class="no" id="ed">✏ Ubah</button></span></div><div id="pm" class="m no"></div>${F('Koordinat',c?c[0]+', '+c[1]:'')}</div></div>
  <h3>Data Token :</h3>${T('KEY CHANGE TOKEN 1',d.t1)}${T('KEY CHANGE TOKEN 2',d.t2)}${T('CLEAR TAMPER 1',d.c1)}${T('SET MAX POWER LOAD',d.mx)}${T('CLEAR TAMPER 2',d.c2)}<div class="no" style="margin-top:10px"><button id="cpall">📋 Salin semua token</button></div>
  <div class="ft">TANETE, ${e(d.tg)}</div></div>
@@ -113,8 +115,11 @@ if(jenis=='BERKALA'&&!v.jl){$('l_jl').style.display='';$('lm').textContent='Jeni
 if(!v.id||!v.nm||!v.al||!v.jl||!v.st||!v.mb||!v.pt){$('lm').textContent='Lengkapi semua isian bertanda *';return}
 if(koreksi&&!confirm('Perbarui data pelanggan di spreadsheet?'))return;
 $('sub').disabled=true;$('lm').textContent='Mengirim…';
-try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:KEY,action:'laporan',jenis:jenis,koreksi:koreksi&&jenis=='BERKALA'},v))});const j=await r.json();if(!j.ok)throw 0;
-['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');$('f_jl').value='';jlc();$('l_jl').style.display=jenis=='BERKALA'?'none':'';ro(false);korUI(false);$('f_wk').value=nowL();$('sg').innerHTML='';$('bm').textContent='';$('lm').textContent='Laporan terkirim ✓';
+try{const fs=[];for(const i of ['f_f1','f_f2']){const f=$(i).files[0];if(f){$('lm').textContent='Memproses foto…';fs.push(await shrinkB64(f))}}
+$('lm').textContent=fs.length?'Mengirim laporan dan foto…':'Mengirim…';
+const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:KEY,action:'laporan',jenis:jenis,koreksi:koreksi&&jenis=='BERKALA'},v,{fotos:fs}))});const j=await r.json();
+if(!j.ok){if(j.error=='FOTO_PENUH'){$('lm').textContent='Penyimpanan foto sementara penuh (PC belum mengambil foto). Kosongkan foto lalu kirim, atau hubungi admin.';$('sub').disabled=false;return}throw 0}
+['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');['f_f1','f_f2'].forEach(i=>{$(i).value='';$(i+'p').innerHTML=''});$('f_jl').value='';jlc();$('l_jl').style.display=jenis=='BERKALA'?'none':'';ro(false);korUI(false);$('f_wk').value=nowL();$('sg').innerHTML='';$('bm').textContent='';$('lm').textContent='Laporan terkirim ✓';
 if(jenis=='BERKALA'){BK=null;loadBk()}loadRw()}
 catch(x){$('lm').textContent='Gagal mengirim. Periksa koneksi lalu coba lagi.'}
 $('sub').disabled=false}
@@ -147,7 +152,7 @@ async function toLap(){const d=sel;if(!d)return;rkOn(false);tab(2);setJ('BERKALA
 ['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');$('f_jl').value='';jlc();ro(false);korUI(false);
 const m=BK&&BK.find(x=>x.id&&String(x.id).trim()===String(d.id).trim());
 const baru=/GANTI/i.test(d.jn||'')&&d.mt;
-if(m){pickBk(m)}else{$('f_id').value=d.id;$('f_nm').value=d.nm;$('f_al').value=d.al;$('f_tf').value=d.tf;$('f_dy').value=d.dy;if(!baru)$('f_ml').value=d.mt||'';$('f_jl').value='Prabayar';jlc();$('l_jl').style.display='none';$('bm').textContent='Pelanggan tidak ada di daftar berkala. Data diisi dari data token (Prabayar), silakan periksa.'}
+if(m){pickBk(m)}else{$('f_id').value=d.id;$('f_nm').value=d.nm;$('f_al').value=d.al;$('f_tf').value=d.tf;$('f_dy').value=d.dy;$('f_ml').value=(baru?d.ml:d.mt)||'';$('f_jl').value='Prabayar';jlc();$('l_jl').style.display='none';$('bm').textContent='Pelanggan tidak ada di daftar berkala. Data diisi dari data token (Prabayar), silakan periksa.'}
 if(baru)$('f_mb').value=d.mt;
 if(d.pt)$('f_pt').value=d.pt;
 $('lm').textContent=baru?'Nomor meter baru diisi dari nomor meter di data token. Periksa kembali.':'';
@@ -159,7 +164,7 @@ $('rw').innerHTML=A.length?A.slice(0,50).map(x=>`<div class="i" data-r="${RW.ind
 $('rs').oninput=renderRw;
 function resetForm(){const ids=['f_id','f_nm','f_al','f_ml','f_tf','f_dy','f_st','f_mb','f_pt'];
 if(ids.some(i=>$(i).value.trim())&&!confirm('Hapus semua isian di form ini?'))return;
-ids.forEach(i=>$(i).value='');$('f_jl').value='';jlc();ro(false);korUI(false);$('sg').innerHTML='';$('lm').textContent='';
+ids.forEach(i=>$(i).value='');['f_f1','f_f2'].forEach(i=>{$(i).value='';$(i+'p').innerHTML=''});$('f_jl').value='';jlc();ro(false);korUI(false);$('sg').innerHTML='';$('lm').textContent='';
 $('l_jl').style.display=jenis=='BERKALA'?'none':'';$('f_wk').value=nowL();
 if(jenis=='BERKALA'&&BK)bmInfo();else $('bm').textContent='';$('f_id').focus()}
 $('rst').onclick=resetForm;
@@ -169,11 +174,22 @@ function cpAll(b){const d=sel;if(!d)return;const T=[['KEY CHANGE TOKEN 1',d.t1],
 cpTxt(['TOKEN PREPAID','Nama: '+d.nm,'ID Pelanggan: '+d.id,'No Agenda: '+d.ag,''].concat(T).join('\n'),b)}
 let RW=[],RS=null;
 const slb=j=>j=='Prabayar'?'Sisa token (kWh)':j=='Pascabayar'?'Stand meter':'Stand / sisa token';
-function rdText(x){const b=jenis=='BERKALA';return ['LAPORAN GANTI METER - '+(b?'BERKALA':'GANGGUAN'),'Waktu lapor: '+x.w,'ID Pelanggan: '+x.id,b?'No meter lama: '+x.mt:null,(b?'Nama: ':'Nama pelapor: ')+x.nm,'Alamat: '+x.al,b?'Tarif/Daya: '+x.tf+'/'+x.dy:null,'Jenis layanan: '+x.jl,slb(x.jl)+': '+x.st,'Nomor meter baru: '+x.mb,'Petugas: '+x.pt].filter(l=>l!==null).join('\n')}
+function rdText(x){const b=jenis=='BERKALA';return ['LAPORAN GANTI METER - '+(b?'BERKALA':'GANGGUAN'),'Waktu lapor: '+x.w,'ID Pelanggan: '+x.id,b?'No meter lama: '+x.mt:null,(b?'Nama: ':'Nama pelapor: ')+x.nm,'Alamat: '+x.al,b?'Tarif/Daya: '+x.tf+'/'+x.dy:null,'Jenis layanan: '+x.jl,slb(x.jl)+': '+x.st,'Nomor meter baru: '+x.mb,'Petugas: '+x.pt,/^FT:/.test(x.f1||'')?'Foto 1: '+x.f1.slice(3):null,/^FT:/.test(x.f2||'')?'Foto 2: '+x.f2.slice(3):null].filter(l=>l!==null).join('\n')}
 function showRd(i){const x=RW[i];if(!x)return;RS=x;const b=jenis=='BERKALA',F=(a,v)=>`<div class="f"><span>${a}</span><span>: ${e(v)||'-'}</span></div>`;
-$('rd').innerHTML=`<div class="r" style="margin-bottom:12px"><div class="t" style="font-size:16px;margin:0 0 8px">Detail Laporan ${b?'Berkala':'Gangguan'}</div>${F('Waktu lapor',x.w)}${F('ID Pelanggan',x.id)}${b?F('No meter lama',x.mt):''}${F(b?'Nama':'Nama pelapor',x.nm)}${F('Alamat',x.al)}${b?F('Tarif / Daya',(x.tf||'')+(x.dy?' / '+x.dy:'')):''}${F('Jenis layanan',x.jl)}${F(slb(x.jl),x.st)}${F('Nomor meter baru',x.mb)}${F('Petugas',x.pt)}<div class="bar"><button id="rdc">📋 Salin laporan</button><button id="rdx">✕ Tutup</button></div></div>`;$('rd').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('rd').innerHTML=`<div class="r" style="margin-bottom:12px"><div class="t" style="font-size:16px;margin:0 0 8px">Detail Laporan ${b?'Berkala':'Gangguan'}</div>${F('Waktu lapor',x.w)}${F('ID Pelanggan',x.id)}${b?F('No meter lama',x.mt):''}${F(b?'Nama':'Nama pelapor',x.nm)}${F('Alamat',x.al)}${b?F('Tarif / Daya',(x.tf||'')+(x.dy?' / '+x.dy:'')):''}${F('Jenis layanan',x.jl)}${F(slb(x.jl),x.st)}${F('Nomor meter baru',x.mb)}${F('Petugas',x.pt)}${ftRow(x.f1,'Foto 1')}${ftRow(x.f2,'Foto 2')}<div class="bar"><button id="rdc">📋 Salin laporan</button><button id="rdx">✕ Tutup</button></div></div>`;$('rd').scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('rw').onclick=ev=>{const i=ev.target.closest('.i');if(i)showRd(+i.dataset.r)};
-$('rd').onclick=ev=>{const id=ev.target.id;if(id==='rdx')$('rd').innerHTML='';if(id==='rdc'&&RS)cpTxt(rdText(RS),ev.target)};
+$('rd').onclick=ev=>{const bt=ev.target.closest('.ftb');if(bt)lihatFt(bt);const id=ev.target.id;if(id==='rdx')$('rd').innerHTML='';if(id==='rdc'&&RS)cpTxt(rdText(RS),ev.target)};
+['f_f1','f_f2'].forEach(i=>$(i).onchange=()=>{const f=$(i).files[0];$(i+'p').innerHTML=f?`<img src="${URL.createObjectURL(f)}">`:''});
+function shrinkB64(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75).split(',')[1])};im.onerror=()=>no(new Error('gambar tidak terbaca'));im.src=u})}
+const ftRow=(n,t)=>/^FT:/.test(n||'')?`<div class="f"><span>${t}</span><span>: <button class="ftb" data-ft="${e(n)}">🖼 Lihat</button><div class="ftv"></div></span></div>`:'';
+async function lihatFt(bt){const box=bt.parentNode.querySelector('.ftv');if(box.firstChild){box.innerHTML='';bt.textContent='🖼 Lihat';return}
+bt.disabled=true;bt.textContent='Memuat…';
+try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=fotoget&nama='+encodeURIComponent(bt.dataset.ft.slice(3)));const j=await r.json();
+if(j.ok){box.innerHTML='<img alt="foto" src="data:image/jpeg;base64,'+j.data+'">';bt.textContent='✕ Tutup foto'}
+else if(j.status=='HAPUS'){box.innerHTML='<div class="m">Foto sudah dipindahkan ke PC kantor (folder FotoSIMETER). Nama file: '+e(bt.dataset.ft.slice(3))+'</div>';bt.textContent='ℹ Info'}
+else{box.innerHTML='<div class="m">Foto tidak bisa dimuat.</div>';bt.textContent='🖼 Lihat'}}
+catch(x){box.innerHTML='<div class="m">Gagal memuat foto. Periksa koneksi.</div>';bt.textContent='🖼 Lihat'}
+bt.disabled=false}
 let DP=null;addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();DP=ev;$('inst').style.display=''});
 $('inst').onclick=async()=>{if(DP){DP.prompt();await DP.userChoice;DP=null;$('inst').style.display='none'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});$('f_wk').value=nowL();
