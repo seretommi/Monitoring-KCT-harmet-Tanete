@@ -27,7 +27,7 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 @media print{.no{display:none}body{background:#fff;color:#000}.r{border:0}}
 .ftv img{max-width:100%;border-radius:8px;margin-top:6px;display:block}.ftb{padding:3px 9px}</style></head><body><div class="w">
 <div id="lock" style="max-width:340px;margin:12vh auto;text-align:center"><h1>⚡ SIMETER Tanete</h1><p class="m">Sistem Informasi Meter · ULP Tanete<br>Masukkan password untuk membuka data</p><input id="pw" type="password" placeholder="Password" autocomplete="off"><div id="er" style="color:#d33;min-height:22px;margin:6px 0"></div><button id="go" style="padding:10px 28px">Buka</button><div style="margin-top:22px"><button id="inst" style="display:none">📲 Pasang aplikasi di HP</button></div></div>
-<div class="no" style="font-weight:700;font-size:20px;margin:2px 0 10px">⚡ SIMETER Tanete</div><div class="tabs no"><button id="t1" class="on">🔎 Cek Token</button><button id="t2">📝 Laporan Ganti Meter</button></div><div id="v1"><h1 class="no">🔎 Cek Token Prepaid</h1>
+<div class="no" style="font-weight:700;font-size:20px;margin:2px 0 10px">⚡ SIMETER Tanete</div><div class="tabs no"><button id="t1" class="on">🔎 Cek Token</button><button id="t2">📝 Laporan Ganti Meter</button><button id="t3">🏠 Cek DIL</button></div><div id="v1"><h1 class="no">🔎 Cek Token Prepaid</h1>
 <div class="no"><input id="q" placeholder="Cari No Agenda / ID Pelanggan / Nama / No Meter / Alamat…" autofocus>
 <div class="m" id="c"></div><div class="m"><span id="sy"></span> <button id="rf">↻ Muat ulang data</button> <button id="rkt">📊 Rekap</button></div><div id="tp" class="no" style="display:none"></div><div class="l" id="l"></div></div>
 <div id="out"></div></div>
@@ -44,7 +44,10 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 <label>Foto 1 (opsional)<input id="f_f1" type="file" accept="image/*"></label><div class="pv" id="f_f1p"></div>
 <label>Foto 2 (opsional)<input id="f_f2" type="file" accept="image/*"></label><div class="pv" id="f_f2p"></div>
 <button id="sub">Kirim laporan</button><div class="m" id="lm"></div></div>
-<div class="hr no" id="hr"><h3 id="rt">Riwayat laporan Gangguan</h3><input id="rs" placeholder="🔎 Cari: ID, nama, alamat, petugas, tanggal…" autocomplete="off"></div><button id="rr" class="no">↻ Muat riwayat</button><div class="m no" id="rc"></div><div id="rd" class="no"></div><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div><div id="rk" class="no" style="display:none"></div></div></div>
+<div class="hr no" id="hr"><h3 id="rt">Riwayat laporan Gangguan</h3><input id="rs" placeholder="🔎 Cari: ID, nama, alamat, petugas, tanggal…" autocomplete="off"></div><button id="rr" class="no">↻ Muat riwayat</button><div class="m no" id="rc"></div><div id="rd" class="no"></div><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div><div id="rk" class="no" style="display:none"></div></div><div id="v3" style="display:none"><h1 class="no">🏠 Cek DIL</h1>
+<div class="no" style="display:flex;gap:8px"><input id="dq" style="flex:1;min-width:0" placeholder="Cari IDPEL, nama, no meter, no telp…" autocomplete="off" inputmode="search"><button id="dgo" style="white-space:nowrap">🔎 Cari</button></div>
+<div class="m no" id="dm">Ketik minimal 3 karakter, lalu tekan Enter atau Cari.</div>
+<div class="l no" id="dl" style="max-height:300px"></div><div id="dd" class="no"></div></div></div>
 <script>
 let D=[],API='',KEY='';const ENC={s:'9o0E3N8IOyHz5bp5upuFhw==',i:'mgCXQfoMn/w29Pju',n:600000,d:'qp2vMRlNW23BbPrRmOqN5x/qGMdtADzYTFimmiGHfInFlvwhXVWImWwcGLaKpfRRYCiGLKQ1l3HaD67woESE0vXZMOkSJR+Tltt/Z/WaxG6ABL4XSSUe+/Ln0pcLJTB9otPkBy2SgCX7cytZz0+ozOLL+GNGr1+Q53fDTrXBwtWnLOg8PVQsz5I7QqG01mP/eaDKFCTZAWreLx6/n6MlxB0hEbzOvEU='};
 const $=s=>document.getElementById(s);
@@ -92,7 +95,7 @@ function korUI(show){koreksi=false;$('kor').style.display=show?'':'none'}
 const nj=v=>/^PRA/i.test(v)?'Prabayar':v?'Pascabayar':'';
 const ro=b=>['f_nm','f_al','f_ml','f_tf','f_dy'].forEach(i=>$(i).readOnly=b);
 function jlc(){const v=$('f_jl').value;$('l_st').textContent=v=='Pascabayar'?'Stand meter':v=='Prabayar'?'Sisa token (kWh)':'Stand / sisa token'}
-function tab(n){$('v1').style.display=n==1?'':'none';$('v2').style.display=n==2?'':'none';$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2);if(n==2){if(RK){loadRk();return}if(jenis=='BERKALA')loadBk();else $('f_wk').value=nowL();loadRw()}}
+function tab(n){$('v1').style.display=n==1?'':'none';$('v2').style.display=n==2?'':'none';$('t1').classList.toggle('on',n==1);$('t2').classList.toggle('on',n==2);$('v3').style.display=n==3?'':'none';$('t3').classList.toggle('on',n==3);if(n==3)setTimeout(()=>$('dq').focus(),50);if(n==2){if(RK){loadRk();return}if(jenis=='BERKALA')loadBk();else $('f_wk').value=nowL();loadRw()}}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 function setJ(j){if(j=='REKAP'){rkOn(true);return}rkOn(false);jenis=j;const b=j=='BERKALA';$('jg').classList.toggle('on',!b);$('jb').classList.toggle('on',b);$('l_nm').textContent=b?'Nama':'Nama pelapor';$('l_id').textContent=b?'Cari: ID Pelanggan / No Meter / Nama':'ID Pelanggan / No Meter';$('bk').style.display=b?'':'none';$('f_id').inputMode=b?'text':'numeric';$('l_jl').style.display=b?'none':'';$('l_wk').style.display=b?'none':'';if(!b)$('f_wk').value=nowL();$('f_jl').value='';jlc();ro(false);korUI(false);$('sg').innerHTML='';$('bm').textContent='';$('rs').value='';$('rt').textContent='Riwayat laporan '+(b?'Berkala':'Gangguan');if(b)loadBk();loadRw()}
 $('jg').onclick=()=>setJ('GANGGUAN');$('jb').onclick=()=>setJ('BERKALA');
@@ -190,6 +193,34 @@ else if(j.status=='HAPUS'){box.innerHTML='<div class="m">Foto sudah dipindahkan 
 else{box.innerHTML='<div class="m">Foto tidak bisa dimuat.</div>';bt.textContent='🖼 Lihat'}}
 catch(x){box.innerHTML='<div class="m">Gagal memuat foto. Periksa koneksi.</div>';bt.textContent='🖼 Lihat'}
 bt.disabled=false}
+$('t3').onclick=()=>tab(3);
+const dxd=v=>{v=String(v||'').trim();if(/^\d{5}$/.test(v)){const t=new Date(Date.UTC(1899,11,30)+(+v)*864e5),y=t.getUTCFullYear();if(y>1990&&y<2100)return String(t.getUTCDate()).padStart(2,'0')+'/'+String(t.getUTCMonth()+1).padStart(2,'0')+'/'+y}return v};
+const dtel=v=>{v=String(v||'').replace(/\D/g,'');if(v.length<9)return '';return v.startsWith('0')?'62'+v.slice(1):v};
+let DL=[],DS=null;
+async function dilCari(){const q=$('dq').value.trim();if(q.length<3){$('dm').textContent='Ketik minimal 3 karakter.';return}
+$('dm').textContent='Mencari… (bisa beberapa detik)';$('dgo').disabled=true;$('dd').innerHTML='';$('dl').innerHTML='';
+try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=dil&q='+encodeURIComponent(q));const j=await r.json();
+if(!j.ok)throw new Error(j.error||'gagal');DL=j.rows;
+$('dm').textContent=j.total?(j.total>DL.length?j.total+' data cocok, menampilkan '+DL.length+' pertama. Persempit pencarian.':j.total+' data ditemukan.'):'Tidak ditemukan.';
+$('dl').innerHTML=DL.map((x,i)=>`<div class="i" data-d="${i}"><b>${e(x.NAMA)}</b> <small>· ${e(x.IDPEL)} · ${e(x.TARIF)}/${e(x.DAYA)} · ${e(x.JENISLAYANAN)} · ${e(x.NAMAPNJ)}${x.STATUSDIL&&x.STATUSDIL!='AKTIF'?' · '+e(x.STATUSDIL):''}</small></div>`).join('');
+if(DL.length==1)dilShow(0)}
+catch(x){$('dm').textContent='Gagal mencari: '+((x&&x.message)||x)}
+$('dgo').disabled=false}
+function dilShow(i){const x=DL[i];if(!x)return;DS=x;
+const R=(a,v)=>`<div class="f"><span>${a}</span><span>: ${e(v)||'-'}</span></div>`;
+const P=(a,v)=>{const t=dtel(v),s=v&&v!='0'?v:'';return `<div class="f"><span>${a}</span><span>: ${e(s)||'-'}${t?` <a class="b" href="tel:+${t}">📞</a> <a class="b" target="_blank" rel="noopener" href="https://wa.me/${t}">WA</a>`:''}</span></div>`};
+const c=ll({x:x.KOORDINATX,y:x.KOORDINATY});
+$('dd').innerHTML=`<div class="r" style="margin-bottom:12px"><div class="t" style="font-size:16px;margin:0 0 8px">Detail Pelanggan (DIL)</div>
+<h3>Pelanggan</h3>${R('IDPEL',x.IDPEL)}${R('Nama',x.NAMA)}${R('Nama PNJ',x.NAMAPNJ)}${P('No telp',x.NOTELP)}${P('No telp 2',x.NOTELP2)}${R('Tarif / Daya',(x.TARIF||'')+' / '+(x.DAYA||''))}${R('Jenis layanan',x.JENISLAYANAN)}${R('Status DIL',x.STATUSDIL)}${R('Jenis MK',x.JENISMK)}${R('KDDK',x.KDDK)}${R('Kogol',x.KOGOL)}${R('KDAM',x.KDAM)}${R('Pembacaan meter',(x.KDPEMBMETER||'')+(x.KETKDPEMBMETER?' - '+x.KETKDPEMBMETER:''))}${R('Bulan mutasi',x.THBLMUT)}
+<h3>Meter kWh</h3>${R('Nomor meter',x.NOMORMETERKWH)}${R('Merk / Type',[x.MERKMETERKWH,x.TYPEMETERKWH].filter(Boolean).join(' / '))}${R('Tahun tera / buat',[x.TAHUNTERAMETERKWH,x.TAHUNBUATMETERKWH].filter(Boolean).join(' / '))}${R('Tgl pasang / rubah',dxd(x.TANGGALPASANGRUBAHAPP))}${R('FKM',x.FKMKWH)}
+<h3>Jaringan</h3>${R('Nomor gardu',x.NOMORGARDU)}${R('Nama gardu',x.NAMAGARDU)}${R('Jenis gardu',x.JENISTYPEGARDU)}${R('Kapasitas trafo',x.KAPASITASTRAFO)}${R('Jurusan / tiang',x.NOMORJURUSANTIANG)}${R('Penyulang',x.NAMAPENYULANG)}
+<h3>Unit dan lokasi</h3>${R('UP3 / ULP',[x.UNITAP,x.UNITUP].filter(Boolean).join(' / '))}${R('Koordinat',c?c[0]+', '+c[1]:'')}${R('Bulan rekap',x.VBULANREKAP)}
+<div class="bar">${c?`<a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${c[0]},${c[1]}">📍 Peta</a>`:''}<button id="dcp">📋 Salin data</button><button id="dx">✕ Tutup</button></div></div>`;
+$('dd').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function dilText(x){const c=ll({x:x.KOORDINATX,y:x.KOORDINATY});return ['DATA PELANGGAN (DIL)','IDPEL: '+x.IDPEL,'Nama: '+x.NAMA,'Nama PNJ: '+x.NAMAPNJ,'No telp: '+(x.NOTELP||'-')+' / '+(x.NOTELP2||'-'),'Tarif/Daya: '+x.TARIF+'/'+x.DAYA,'Jenis layanan: '+x.JENISLAYANAN,'Status: '+x.STATUSDIL,'Nomor meter: '+x.NOMORMETERKWH,'Merk/Type: '+[x.MERKMETERKWH,x.TYPEMETERKWH].filter(Boolean).join('/'),'Tahun buat: '+x.TAHUNBUATMETERKWH,'Gardu: '+x.NAMAGARDU,'Koordinat: '+(c?c[0]+', '+c[1]:'-')].join('\n')}
+$('dgo').onclick=dilCari;$('dq').onkeydown=ev=>{if(ev.key==='Enter')dilCari()};
+$('dl').onclick=ev=>{const i=ev.target.closest('.i');if(i)dilShow(+i.dataset.d)};
+$('dd').onclick=ev=>{const id=ev.target.id;if(id==='dx')$('dd').innerHTML='';if(id==='dcp'&&DS)cpTxt(dilText(DS),ev.target)};
 let DP=null;addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();DP=ev;$('inst').style.display=''});
 $('inst').onclick=async()=>{if(DP){DP.prompt();await DP.userChoice;DP=null;$('inst').style.display='none'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});$('f_wk').value=nowL();
