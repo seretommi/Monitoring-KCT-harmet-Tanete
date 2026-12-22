@@ -198,7 +198,7 @@ const dxd=v=>{v=String(v||'').trim();if(/^\d{5}$/.test(v)){const t=new Date(Date
 const dtel=v=>{v=String(v||'').replace(/\D/g,'');if(v.length<9)return '';return v.startsWith('0')?'62'+v.slice(1):v};
 let DL=[],DS=null;
 async function dilCari(){const q=$('dq').value.trim();if(q.length<3){$('dm').textContent='Ketik minimal 3 karakter.';return}
-$('dm').textContent='Mencari… (bisa beberapa detik)';$('dgo').disabled=true;$('dd').innerHTML='';$('dl').innerHTML='';
+$('dm').textContent='Mencari…';$('dgo').disabled=true;$('dd').innerHTML='';$('dl').innerHTML='';
 try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=dil&q='+encodeURIComponent(q));const j=await r.json();
 if(!j.ok)throw new Error(j.error||'gagal');DL=j.rows;
 $('dm').textContent=j.total?(j.total>DL.length?j.total+' data cocok, menampilkan '+DL.length+' pertama. Persempit pencarian.':j.total+' data ditemukan.'):'Tidak ditemukan.';
@@ -206,7 +206,10 @@ $('dl').innerHTML=DL.map((x,i)=>`<div class="i" data-d="${i}"><b>${e(x.NAMA)}</b
 if(DL.length==1)dilShow(0)}
 catch(x){$('dm').textContent='Gagal mencari: '+((x&&x.message)||x)}
 $('dgo').disabled=false}
-function dilShow(i){const x=DL[i];if(!x)return;DS=x;
+async function dilShow(i){const b=DL[i];if(!b)return;$('dd').innerHTML='<div class="m">Memuat detail…</div>';
+try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=dildetail&row='+encodeURIComponent(b.R)+'&idpel='+encodeURIComponent(b.IDPEL));const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');dilRender(j.row)}
+catch(x){$('dd').innerHTML='<div class="m">Gagal memuat detail: '+e((x&&x.message)||x)+'</div>'}}
+function dilRender(x){DS=x;
 const R=(a,v)=>`<div class="f"><span>${a}</span><span>: ${e(v)||'-'}</span></div>`;
 const P=(a,v)=>{const t=dtel(v),s=v&&v!='0'?v:'';return `<div class="f"><span>${a}</span><span>: ${e(s)||'-'}${t?` <a class="b" href="tel:+${t}">📞</a> <a class="b" target="_blank" rel="noopener" href="https://wa.me/${t}">WA</a>`:''}</span></div>`};
 const c=ll({x:x.KOORDINATX,y:x.KOORDINATY});
