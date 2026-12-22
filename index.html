@@ -132,7 +132,8 @@ try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&action=laporan&all
 RW=j.laporan;renderRw()}
 catch(x){$('rw').innerHTML='<div class="m">Gagal memuat riwayat.</div>'}}
 $('rr').onclick=loadRw;
-function ll(d){let a=parseFloat(d.x),b=parseFloat(d.y);if(isNaN(a)||isNaN(b))return null;if(Math.abs(a)>90&&Math.abs(b)<=90)[a,b]=[b,a];return [a,b]}
+function kfix(v){const n=parseFloat(String(v==null?'':v).replace(',','.'));if(isNaN(n))return null;for(let k=0;k<=18;k++){const m=n/Math.pow(10,k);if(m>=-11.5&&m<=6.5)return{t:'lat',v:m,k:k};if(m>=94&&m<=142)return{t:'lon',v:m,k:k}}return null}
+function ll(d){const a=kfix(d.x),b=kfix(d.y);if(!a||!b||a.t===b.t)return null;const f=o=>o.k?+o.v.toFixed(10):o.v;return a.t==='lat'?[f(a),f(b)]:[f(b),f(a)]}
 function cnt(a,f){const m={};a.forEach(x=>{const k=f(x)||'(kosong)';m[k]=(m[k]||0)+1});return Object.entries(m)}
 const dkey=s=>{const p=String(s).split('/');return p.length==3?p[2]+p[1]+p[0]:String(s)};
 const byCnt=a=>a.sort((x,y)=>y[1]-x[1]);
