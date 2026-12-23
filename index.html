@@ -41,7 +41,7 @@ label{display:block;margin:12px 0 0;font-weight:600;font-size:13px;color:var(--m
 <label>Nomor meter baru *<input id="f_mb" inputmode="numeric" autocomplete="off"></label>
 <label>Petugas *<input id="f_pt" autocomplete="off"></label>
 <label id="l_wk">Waktu lapor *<input id="f_wk" type="datetime-local"></label>
-<label>Foto 1 (opsional)<input id="f_f1" type="file" accept="image/*"></label><div class="pv" id="f_f1p"></div>
+<label>Foto 1 * (wajib)<input id="f_f1" type="file" accept="image/*"></label><div class="pv" id="f_f1p"></div>
 <label>Foto 2 (opsional)<input id="f_f2" type="file" accept="image/*"></label><div class="pv" id="f_f2p"></div>
 <button id="sub">Kirim laporan</button><div class="m" id="lm"></div></div>
 <div class="hr no" id="hr"><h3 id="rt">Riwayat laporan Gangguan</h3><input id="rs" placeholder="🔎 Cari: ID, nama, alamat, petugas, tanggal…" autocomplete="off"></div><button id="rr" class="no">↻ Muat riwayat</button><div class="m no" id="rc"></div><div id="rd" class="no"></div><div class="l no" id="rw" style="max-height:none;margin-top:8px"></div><div id="rk" class="no" style="display:none"></div></div><div id="v3" style="display:none"><h1 class="no">🏠 Cek DIL</h1>
@@ -120,12 +120,13 @@ if(jenis=='BERKALA'){v.ml=g('f_ml');v.tf=g('f_tf');v.dy=g('f_dy')}else v.wk=g('f
 if(jenis=='BERKALA'&&!PICK){$('lm').textContent='Pilih pelanggan dari hasil pencarian (Daftar TO atau Cek Token) terlebih dahulu.';return}
 if(jenis=='BERKALA'&&!v.jl){$('l_jl').style.display='';$('lm').textContent='Jenis layanan belum ada di data. Pilih jenis layanan.';return}
 if(!v.id||!v.nm||!v.al||!v.jl||!v.st||!v.mb||!v.pt){$('lm').textContent='Lengkapi semua isian bertanda *';return}
+if(!$('f_f1').files[0]){$('lm').textContent='Foto 1 wajib diisi (maksimal 2 foto).';return}
 if(koreksi&&!confirm('Perbarui data pelanggan di spreadsheet?'))return;
 $('sub').disabled=true;$('lm').textContent='Mengirim…';
 try{const fs=[];for(const i of ['f_f1','f_f2']){const f=$(i).files[0];if(f){$('lm').textContent='Memproses foto…';fs.push(await shrinkB64(f))}}
 $('lm').textContent=fs.length?'Mengirim laporan dan foto…':'Mengirim…';
 const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:KEY,action:'laporan',jenis:jenis,koreksi:koreksi&&jenis=='BERKALA'},v,{fotos:fs}))});const j=await r.json();
-if(!j.ok){if(j.error=='BUKAN_TO'){$('lm').textContent='Pelanggan ini tidak ada di Daftar TO maupun Cek Token, laporan ditolak.';$('sub').disabled=false;return}if(j.error=='FOTO_PENUH'){$('lm').textContent='Penyimpanan foto sementara penuh (PC belum mengambil foto). Kosongkan foto lalu kirim, atau hubungi admin.';$('sub').disabled=false;return}throw 0}
+if(!j.ok){if(j.error=='FOTO_WAJIB'){$('lm').textContent='Foto 1 wajib diisi. Laporan belum terkirim.';$('sub').disabled=false;return}if(j.error=='BUKAN_TO'){$('lm').textContent='Pelanggan ini tidak ada di Daftar TO maupun Cek Token, laporan ditolak.';$('sub').disabled=false;return}if(j.error=='FOTO_PENUH'){$('lm').textContent='Penyimpanan foto sementara penuh (PC belum mengambil foto). Kosongkan foto lalu kirim, atau hubungi admin.';$('sub').disabled=false;return}throw 0}
 ['f_id','f_ml','f_nm','f_al','f_tf','f_dy','f_st','f_mb'].forEach(i=>$(i).value='');['f_f1','f_f2'].forEach(i=>{$(i).value='';$(i+'p').innerHTML=''});$('f_jl').value='';jlc();$('l_jl').style.display=jenis=='BERKALA'?'none':'';ro(false);korUI(false);$('f_wk').value=nowL();$('sg').innerHTML='';$('bm').textContent='';$('lm').textContent='Laporan terkirim ✓';
 if(jenis=='BERKALA'){BK=null;loadBk()}loadRw()}
 catch(x){$('lm').textContent='Gagal mengirim. Periksa koneksi lalu coba lagi.'}
